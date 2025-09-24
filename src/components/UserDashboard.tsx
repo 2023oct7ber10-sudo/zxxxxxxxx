@@ -3,7 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Phone, Calendar, Wifi } from "lucide-react";
+import { Phone, Calendar, Wifi, Edit, Save, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 interface Customer {
   id: number;
@@ -28,10 +31,45 @@ interface UserDashboardProps {
 export const UserDashboard = ({ userType, username }: UserDashboardProps) => {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [suggestedName, setSuggestedName] = useState("");
+  const [tempName, setTempName] = useState("");
+  const { toast } = useToast();
 
   useEffect(() => {
     fetchCustomerData();
+    loadSuggestedName();
   }, [userType, username]);
+
+  const loadSuggestedName = () => {
+    const saved = localStorage.getItem(`suggested-name-${username}`);
+    if (saved) {
+      setSuggestedName(saved);
+    }
+  };
+
+  const saveSuggestedName = () => {
+    if (tempName.trim()) {
+      localStorage.setItem(`suggested-name-${username}`, tempName.trim());
+      setSuggestedName(tempName.trim());
+      setIsEditingName(false);
+      setTempName("");
+      toast({
+        title: "تم الحفظ",
+        description: "تم حفظ الاسم المقترح بنجاح",
+      });
+    }
+  };
+
+  const startEditing = () => {
+    setTempName(suggestedName);
+    setIsEditingName(true);
+  };
+
+  const cancelEditing = () => {
+    setTempName("");
+    setIsEditingName(false);
+  };
 
   const fetchCustomerData = async () => {
     try {
@@ -146,6 +184,61 @@ export const UserDashboard = ({ userType, username }: UserDashboardProps) => {
         <h2 className="text-3xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-green-600">
           مرحباً {userType === "single" && customers.length > 0 ? customers[0].customer_name : username}
         </h2>
+        
+        {/* Suggested Name Section */}
+        <div className="mt-4 space-y-2">
+          {!isEditingName ? (
+            <div className="flex items-center justify-center gap-2">
+              <div className="text-lg text-muted-foreground">
+                {suggestedName ? (
+                  <span>الاسم المقترح: <span className="text-blue-600 font-semibold">{suggestedName}</span></span>
+                ) : (
+                  <span>لا يوجد اسم مقترح</span>
+                )}
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={startEditing}
+                className="hover-scale"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center gap-2 max-w-md mx-auto">
+              <Input
+                value={tempName}
+                onChange={(e) => setTempName(e.target.value)}
+                placeholder="أدخل الاسم المقترح..."
+                className="text-center"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    saveSuggestedName();
+                  }
+                }}
+                autoFocus
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={saveSuggestedName}
+                className="hover-scale text-green-600"
+              >
+                <Save className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={cancelEditing}
+                className="hover-scale text-red-600"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </div>
+        
         <p className="text-muted-foreground text-lg">
           {userType === "multiple" ? "بيانات خطوطك" : "بيانات خطك"}
         </p>
