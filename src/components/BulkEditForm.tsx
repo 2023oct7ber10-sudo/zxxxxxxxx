@@ -36,14 +36,14 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editData, setEditData] = useState({
-    line_type: "",
+    line_type: "no-change",
     charging_date: "",
     arrival_time: "",
-    provider: "",
-    ownership: "",
-    payment_status: "",
+    provider: "no-change",
+    ownership: "no-change",
+    payment_status: "no-change",
     monthly_price: "",
-    renewal_status: "",
+    renewal_status: "no-change",
   });
   const { toast } = useToast();
 
@@ -110,14 +110,14 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
       // Prepare update data - only include fields that have values
       const updateData: any = {};
       
-      if (editData.line_type) updateData.line_type = parseInt(editData.line_type);
+      if (editData.line_type && editData.line_type !== "no-change") updateData.line_type = parseInt(editData.line_type);
       if (editData.charging_date) updateData.charging_date = editData.charging_date;
       if (editData.arrival_time) updateData.arrival_time = editData.arrival_time;
-      if (editData.provider) updateData.provider = editData.provider;
-      if (editData.ownership) updateData.ownership = editData.ownership;
-      if (editData.payment_status) updateData.payment_status = editData.payment_status;
+      if (editData.provider && editData.provider !== "no-change") updateData.provider = editData.provider;
+      if (editData.ownership && editData.ownership !== "no-change") updateData.ownership = editData.ownership;
+      if (editData.payment_status && editData.payment_status !== "no-change") updateData.payment_status = editData.payment_status;
       if (editData.monthly_price) updateData.monthly_price = parseFloat(editData.monthly_price);
-      if (editData.renewal_status) updateData.renewal_status = editData.renewal_status;
+      if (editData.renewal_status && editData.renewal_status !== "no-change") updateData.renewal_status = editData.renewal_status;
 
       if (Object.keys(updateData).length === 0) {
         toast({
@@ -250,7 +250,7 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
                         <SelectValue placeholder="اختر نوع الخط" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">لا تغيير</SelectItem>
+                        <SelectItem value="no-change">لا تغيير</SelectItem>
                         <SelectItem value="20">20 جيجا</SelectItem>
                         <SelectItem value="40">40 جيجا</SelectItem>
                         <SelectItem value="50">50 جيجا</SelectItem>
@@ -289,7 +289,7 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
                         <SelectValue placeholder="اختر مزود الخدمة" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">لا تغيير</SelectItem>
+                        <SelectItem value="no-change">لا تغيير</SelectItem>
                         <SelectItem value="orange">Orange</SelectItem>
                         <SelectItem value="etisalat">Etisalat</SelectItem>
                         <SelectItem value="we">WE</SelectItem>
@@ -307,7 +307,7 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
                         <SelectValue placeholder="اختر مالك الخط" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">لا تغيير</SelectItem>
+                        <SelectItem value="no-change">لا تغيير</SelectItem>
                         <SelectItem value="nader">Nader</SelectItem>
                         <SelectItem value="amer">Amer</SelectItem>
                       </SelectContent>
@@ -324,7 +324,7 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
                         <SelectValue placeholder="اختر حالة الدفع" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">لا تغيير</SelectItem>
+                        <SelectItem value="no-change">لا تغيير</SelectItem>
                         <SelectItem value="دفع">دفع</SelectItem>
                         <SelectItem value="لم يدفع">لم يدفع</SelectItem>
                       </SelectContent>
@@ -355,7 +355,7 @@ export const BulkEditForm = ({ onSave, onCancel }: BulkEditFormProps) => {
                         <SelectValue placeholder="اختر حالة التجديد" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">لا تغيير</SelectItem>
+                        <SelectItem value="no-change">لا تغيير</SelectItem>
                         <SelectItem value="تم">تم التجديد</SelectItem>
                         <SelectItem value="لم يتم">لم يتم التجديد</SelectItem>
                       </SelectContent>
